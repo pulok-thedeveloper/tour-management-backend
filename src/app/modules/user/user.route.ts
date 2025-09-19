@@ -1,0 +1,29 @@
+import { Router } from "express";
+import { UserController } from "./user.controller";
+import { createUserZodSchema, updateUserZodSchema } from "./user.validation";
+import { validateRequest } from "../../middlewares/validateRequest";
+import { Role } from "./user.interface";
+import { checkAuth } from "../../middlewares/checkAuth";
+
+const router = Router();
+
+router.post(
+  "/register",
+  validateRequest(createUserZodSchema),
+  UserController.createUser
+);
+
+router.patch(
+  "/:id",
+  checkAuth(...Object.values(Role)),
+  validateRequest(updateUserZodSchema),
+  UserController.updateUser
+);
+
+router.get(
+  "/all-users",
+  checkAuth(Role.ADMIN, Role.SUPER_ADMIN),
+  UserController.getAllUsers
+);
+
+export const UserRoutes = router;
